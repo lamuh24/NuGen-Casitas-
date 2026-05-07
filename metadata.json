@@ -1,0 +1,7 @@
+{
+  "name": "FloorPlan 3D/4D Experience",
+  "description": "A high-fidelity 3D/4D first-person walkthrough of accurate house floor plans.",
+  "requestFramePermissions": [
+    "pointerLock"
+  ]
+}
