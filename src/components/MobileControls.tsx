@@ -17,7 +17,7 @@ export const MobileControls: React.FC = () => {
     updateJoystick(touch);
   };
 
-  const updateJoystick = (touch: Touch) => {
+  const updateJoystick = (touch: React.Touch) => {
     if (!joystickBaseRef.current) return;
     const rect = joystickBaseRef.current.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;

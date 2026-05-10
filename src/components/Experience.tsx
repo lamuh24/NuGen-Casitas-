@@ -1,7 +1,7 @@
 import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { Canvas, useThree, useFrame } from '@react-three/fiber';
-import { PointerLockControls, Environment, Html, OrbitControls } from '@react-three/drei';
-import { EffectComposer, SSAO, Vignette } from '@react-three/postprocessing';
+import { Environment, Html, OrbitControls, ContactShadows } from '@react-three/drei';
+import { EffectComposer, SSAO, Vignette, Bloom, Noise, SMAA } from '@react-three/postprocessing';
 import { Physics } from '@react-three/cannon';
 import * as THREE from 'three';
 import { 
@@ -37,6 +37,83 @@ const LoadingOverlay = () => (
   </div>
 );
 
+const FurnishedMinimap: React.FC<{ plan: FloorplanData; onClose: () => void; isMobile: boolean }> = ({ plan, onClose, isMobile }) => {
+  const { width, depth } = plan;
+  const roomTint = 'rgba(255,255,255,0.035)';
+  const furniture = [
+    { key: 'sofa', x: -width * 0.25, y: depth * 0.1, w: Math.max(1.1, width * 0.2), h: 0.55, fill: '#f4eee4', label: 'Living' },
+    { key: 'coffee', x: -width * 0.2, y: depth * 0.28, w: Math.max(0.8, width * 0.12), h: 0.45, fill: '#a87342' },
+    { key: 'kitchen', x: -width * 0.34, y: -depth * 0.38, w: Math.max(1.2, width * 0.24), h: 0.48, fill: '#171717', label: 'Kitchen' },
+    { key: 'bath', x: 0, y: -depth * 0.28, w: Math.max(1.1, width * 0.14), h: 0.9, fill: '#e5e7eb', label: 'Bath' },
+    { key: 'bed-primary', x: width * 0.32, y: -depth * 0.2, w: Math.max(1.2, width * 0.18), h: 0.85, fill: '#d8efff', label: 'Suite' },
+    { key: 'bed-secondary', x: width * 0.32, y: depth * 0.28, w: Math.max(1.0, width * 0.16), h: 0.78, fill: '#d8efff', label: width > 8 ? 'Bed' : '' },
+  ];
+
+  return (
+    <div className={`absolute ${isMobile ? 'top-20 right-3 w-36' : 'bottom-8 right-8 w-64'} aspect-square bg-neutral-950/88 backdrop-blur-2xl border border-white/[0.08] rounded-[2rem] overflow-hidden shadow-[0_0_60px_-15px_rgba(0,0,0,0.85)] p-4 flex flex-col z-50`}>
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <div className="text-gold text-[9px] font-black uppercase tracking-[0.28em]">Interior Plan</div>
+          <div className="text-white text-xs font-black truncate max-w-40">{plan.name.replace('Nugen ', '')}</div>
+        </div>
+        <button className="p-1.5 text-neutral-500 hover:text-white rounded-full hover:bg-white/10 transition-all" onClick={onClose} title="Hide interior plan">
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      <svg 
+        viewBox={`${-width/2 - 0.8} ${-depth/2 - 0.8} ${width + 1.6} ${depth + 1.6}`} 
+        className="w-full flex-1"
+      >
+        <defs>
+          <filter id="minimapGlow">
+            <feGaussianBlur stdDeviation="0.08" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <rect x={-width/2} y={-depth/2} width={width} height={depth} rx="0.12" fill="#15110d" stroke="#C69C6D" strokeWidth="0.12" />
+        <rect x={-width/2 + 0.12} y={-depth/2 + 0.12} width={width - 0.24} height={depth - 0.24} fill={roomTint} />
+        {furniture.map(item => (
+          <g key={item.key}>
+            <rect
+              x={item.x - item.w / 2}
+              y={item.y - item.h / 2}
+              width={item.w}
+              height={item.h}
+              rx="0.08"
+              fill={item.fill}
+              opacity="0.88"
+            />
+            {item.label && !isMobile && (
+              <text x={item.x} y={item.y + item.h / 2 + 0.22} textAnchor="middle" fill="#a3a3a3" fontSize="0.28" fontWeight="800" letterSpacing="0.04">
+                {item.label.toUpperCase()}
+              </text>
+            )}
+          </g>
+        ))}
+        {plan.walls.map((wall, i) => (
+          <line
+            key={i}
+            x1={wall.start[0]} y1={wall.start[1]}
+            x2={wall.end[0]} y2={wall.end[1]}
+            stroke={wall.isExterior ? "#f0c48b" : "#f5f5f5"}
+            strokeWidth={wall.isExterior ? 0.16 : 0.08}
+            strokeLinecap="round"
+            filter={wall.isExterior ? "url(#minimapGlow)" : undefined}
+          />
+        ))}
+        <circle cx={0} cy={0} r={0.22} fill="#C69C6D">
+          <animate attributeName="r" values="0.18;0.34;0.18" dur="2s" repeatCount="indefinite" />
+          <animate attributeName="opacity" values="1;0.45;1" dur="2s" repeatCount="indefinite" />
+        </circle>
+      </svg>
+      {!isMobile && <div className="text-[9px] text-neutral-500 font-bold mt-2">Top-down furnished guide for walking the 3D model.</div>}
+    </div>
+  );
+};
+
 const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQuote, isHero }) => {
   const [currentPlan, setCurrentPlan] = useState<FloorplanData>(initialPlan);
   const [viewMode, setViewMode] = useState<'overhead' | 'walk'>('overhead');
@@ -44,12 +121,15 @@ const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQu
   const [isLoaded, setIsLoaded] = useState(false);
   const [isPanelOpen, setIsPanelOpen] = useState(!isHero);
   const [isMobile, setIsMobile] = useState(false);
-  const [showMinimap, setShowMinimap] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(!isHero);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [teleportTarget, setTeleportTarget] = useState<[number, number, number] | null>(null);
+  const [showNavHint, setShowNavHint] = useState(true);
 
   // Configuration State
   const [exteriorStyle, setExteriorStyle] = useState<string>('charcoal');
   const [floorStyle, setFloorStyle] = useState<string>('hardwood_light');
+  const [dayNight, setDayNight] = useState<'day' | 'night'>('day');
   
   // Add-ons State
   const [addons, setAddons] = useState({
@@ -71,6 +151,14 @@ const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQu
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (viewMode === 'walk') {
+      setShowNavHint(true);
+      const timer = setTimeout(() => setShowNavHint(false), 6000);
+      return () => clearTimeout(timer);
+    }
+  }, [viewMode]);
+
   if (!isReady) return null;
 
   const toggleAddon = (key: keyof typeof addons) => {
@@ -84,6 +172,16 @@ const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQu
     } else {
       document.exitFullscreen();
       setIsFullscreen(false);
+    }
+  };
+
+  const handleScreenshot = () => {
+    const canvas = document.querySelector('canvas');
+    if (canvas) {
+      const link = document.createElement('a');
+      link.download = `nugen-casita-${currentPlan.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
     }
   };
 
@@ -345,12 +443,17 @@ const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQu
       {!isMobile && !isHero && (
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-neutral-950/80 backdrop-blur-2xl border border-white/[0.07] px-4 py-2 rounded-full shadow-[0_0_60px_-15px_rgba(0,0,0,0.8)]">
           <button 
+            onClick={() => {
+              setViewMode('overhead');
+              setTeleportTarget(null);
+            }}
             className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
             title="Reset View"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
           <button 
+            onClick={handleScreenshot}
             className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
             title="Screenshot"
           >
@@ -369,108 +472,90 @@ const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQu
             {viewMode === 'walk' ? <Eye className="w-5 h-5" /> : <Play className="w-5 h-5" />}
           </button>
           <button 
-            className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
-            title="Lighting"
+            onClick={() => setDayNight(dayNight === 'day' ? 'night' : 'day')}
+            className={`p-3 transition-colors rounded-full hover:bg-white/5 ${dayNight === 'night' ? 'text-gold' : 'text-neutral-500 hover:text-gold'}`}
+            title="Toggle Lighting"
           >
             <Sun className="w-4 h-4" />
           </button>
           <button 
-            className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
-            title="Toggle Objects"
+            onClick={() => setShowMinimap(!showMinimap)}
+            className={`p-3 transition-colors rounded-full hover:bg-white/5 ${showMinimap ? 'text-gold' : 'text-neutral-500 hover:text-gold'}`}
+            title="Toggle Minimap"
           >
-            <Home className="w-4 h-4" />
+            <MapIcon className="w-4 h-4" />
           </button>
           <div className="w-px h-6 bg-white/10 mx-1" />
-          <button 
-            className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
-            title="Zoom In"
-          >
-            <ZoomIn className="w-4 h-4" />
-          </button>
-          <button 
-            className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
-            title="Zoom Out"
-          >
-            <ZoomOut className="w-4 h-4" />
-          </button>
+          <div className="flex items-center">
+            <button 
+              className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
+              title="Zoom In"
+              onClick={() => {
+                alert('Use mouse wheel to zoom in for more precision.');
+              }}
+            >
+              <ZoomIn className="w-4 h-4" />
+            </button>
+            <button 
+              className="p-3 text-neutral-500 hover:text-gold transition-colors rounded-full hover:bg-white/5" 
+              title="Zoom Out"
+              onClick={() => {
+                alert('Use mouse wheel to zoom out for more precision.');
+              }}
+            >
+              <ZoomOut className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       )}
 
-      {/* MINIMAP (BOTTOM RIGHT) */}
-      {showMinimap && !isMobile && !isHero && (
-        <div className="absolute bottom-8 right-8 w-44 aspect-square bg-neutral-950/80 backdrop-blur-2xl border border-white/[0.07] rounded-[2rem] overflow-hidden shadow-[0_0_60px_-15px_rgba(0,0,0,0.8)] p-4 flex flex-col items-center justify-center">
-           {/* Mini floorplan SVG preview */}
-           <svg 
-             viewBox={`${-currentPlan.width/2 - 1} ${-currentPlan.depth/2 - 1} ${currentPlan.width + 2} ${currentPlan.depth + 2}`} 
-             className="w-full h-full opacity-40"
-           >
-             <rect 
-               x={-currentPlan.width/2} y={-currentPlan.depth/2} 
-               width={currentPlan.width} height={currentPlan.depth} 
-               fill="rgba(198, 156, 109, 0.05)" 
-               stroke="#C69C6D" 
-               strokeWidth="0.15"
-             />
-             {currentPlan.walls.map((wall, i) => (
-               <line
-                 key={i}
-                 x1={wall.start[0]} y1={wall.start[1]}
-                 x2={wall.end[0]} y2={wall.end[1]}
-                 stroke={wall.isExterior ? "#C69C6D" : "#555"}
-                 strokeWidth={wall.isExterior ? 0.2 : 0.1}
-               />
-             ))}
-             {/* Indicator dot */}
-             <circle cx={0} cy={0} r={0.3} fill="#C69C6D">
-               <animate attributeName="r" values="0.2;0.4;0.2" dur="2s" repeatCount="indefinite" />
-               <animate attributeName="opacity" values="1;0.4;1" dur="2s" repeatCount="indefinite" />
-             </circle>
-           </svg>
-           <div className="text-[8px] font-black uppercase text-neutral-600 tracking-widest mt-1">{currentPlan.name.split(' ').slice(1, 3).join(' ')}</div>
-           <div className="absolute top-2 right-2 p-1 opacity-30 hover:opacity-100 cursor-pointer transition-opacity" onClick={() => setShowMinimap(false)}>
-             <X className="w-3 h-3 text-neutral-400" />
-           </div>
-        </div>
+      {/* FURNISHED INTERIOR MINIMAP */}
+      {showMinimap && !isHero && (
+        <FurnishedMinimap plan={currentPlan} onClose={() => setShowMinimap(false)} isMobile={isMobile} />
       )}
 
       {/* 3D Canvas */}
       <Canvas
-        shadows={!isMobile}
+        shadows={isMobile ? false : { type: THREE.PCFShadowMap }}
         camera={{ position: [12, 12, 12], fov: 45 }}
         gl={{ 
-          antialias: !isMobile, 
+          antialias: false, // Using SMAA instead
+          powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping, 
-          toneMappingExposure: 1.2
+          toneMappingExposure: dayNight === 'day' ? 1.0 : 0.4,
+          preserveDrawingBuffer: true
         }}
+        dpr={[1, 2]} // Higher resolution on high-DPI screens
         onCreated={() => {
           // Canvas created but models may still load
         }}
       >
         <Suspense fallback={null}>
-          <Environment preset="apartment" background={false} />
+          <Environment preset={dayNight === 'day' ? "sunset" : "night"} background={false} blur={0.8} />
           
           {/* Sky gradient */}
-          <color attach="background" args={['#0a0f15']} />
-          <fog attach="fog" args={['#0a0f15', 25, 70]} />
+          <color attach="background" args={[dayNight === 'day' ? '#0a0f15' : '#020406']} />
+          <fog attach="fog" args={[dayNight === 'day' ? '#0a0f15' : '#020406', 25, 70]} />
 
-          {/* Lighting — warm golden hour */}
-          <ambientLight intensity={0.35} color="#ffe8ca" />
+          {/* Lighting — warm golden hour or cool moonlight */}
+          {/* Lighting — warm golden hour or cool moonlight */}
+          <ambientLight intensity={dayNight === 'day' ? 0.2 : 0.05} color={dayNight === 'day' ? "#ffe8ca" : "#4444ff"} />
           <directionalLight 
             position={[20, 30, 10]} 
-            intensity={2.8} 
+            intensity={dayNight === 'day' ? 2.2 : 0.2} 
             castShadow 
             shadow-bias={-0.0001}
-            shadow-mapSize={[2048, 2048]}
-            color="#ffecd2"
+            shadow-mapSize={[1024, 1024]}
+            color={dayNight === 'day' ? "#ffecd2" : "#88aaff"}
           />
           {/* Accent fill light */}
           <directionalLight 
             position={[-15, 10, -10]} 
-            intensity={0.4} 
+            intensity={dayNight === 'day' ? 0.4 : 0.1} 
             color="#88aaff"
           />
           {/* Warm rim light */}
-          <pointLight position={[0, 8, -15]} intensity={0.5} color="#ffaa44" distance={40} decay={2} />
+          <pointLight position={[0, 8, -15]} intensity={dayNight === 'day' ? 0.5 : 0.1} color="#ffaa44" distance={40} decay={2} />
 
           <Physics gravity={[0, -9.81, 0]}>
             <House 
@@ -481,36 +566,103 @@ const Experience: React.FC<ExperienceProps> = ({ plan: initialPlan, onBack, onQu
               bathroomStyle="subway_tile"
               doorStyle="modern_wood"
               addons={addons}
+              showInteriorCutaway={viewMode === 'overhead'}
+              onFloorClick={(pos) => {
+                if (viewMode === 'walk') setTeleportTarget(pos);
+              }}
             />
-            {viewMode === 'walk' && <Player startPosition={currentPlan.startPosition} />}
+            {viewMode === 'walk' && (
+              <Player 
+                startPosition={currentPlan.startPosition} 
+                teleportTarget={teleportTarget}
+                onTeleportComplete={() => setTeleportTarget(null)}
+              />
+            )}
           </Physics>
+
+          {/* Contact Shadows for Grounding */}
+          <ContactShadows 
+            position={[0, 0, 0]} 
+            opacity={0.4} 
+            scale={40} 
+            blur={2} 
+            far={4} 
+            resolution={256} 
+            color="#000000"
+          />
 
           {viewMode === 'overhead' ? (
             <OrbitControls 
               makeDefault 
-              minPolarAngle={0.2} 
+              minPolarAngle={0.1} 
               maxPolarAngle={Math.PI / 2.1} 
-              maxDistance={isHero ? 20 : 30}
-              minDistance={isHero ? 10 : 5}
+              maxDistance={isHero ? 20 : 40}
+              minDistance={isHero ? 10 : 3}
               enableDamping
-              dampingFactor={0.05}
+              dampingFactor={0.03} // Smoother feel
               autoRotate={isHero}
-              autoRotateSpeed={0.5}
+              autoRotateSpeed={0.3}
             />
-          ) : (
-            !isMobile && !isHero && <PointerLockControls />
-          )}
+          ) : null}
 
           {/* Post-processing */}
           {!isMobile && (
-            <EffectComposer>
+            <EffectComposer multisampling={0} enableNormalPass>
+              <SSAO 
+                intensity={15}
+                radius={0.4}
+                luminanceInfluence={0.5}
+                color={new THREE.Color('#000000')}
+              />
+              <Bloom 
+                intensity={0.4}
+                luminanceThreshold={0.8}
+                luminanceSmoothing={0.9}
+                height={300}
+              />
+              <Noise opacity={0.02} />
               <Vignette offset={0.3} darkness={0.6} />
+              <SMAA />
             </EffectComposer>
           )}
         </Suspense>
       </Canvas>
       
       {isMobile && viewMode === 'walk' && <MobileControls />}
+
+      {/* Navigation Hint (Desktop Walk Mode) */}
+      {viewMode === 'walk' && !isMobile && showNavHint && (
+        <div className="absolute top-24 left-1/2 -translate-x-1/2 z-[100] pointer-events-none">
+          <div className="bg-black/80 backdrop-blur-xl border border-gold/30 px-8 py-4 rounded-3xl flex flex-col items-center gap-2 shadow-2xl animate-in fade-in slide-in-from-top-4 duration-700">
+            <div className="flex items-center gap-6">
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center border border-gold/40 text-gold font-black text-xs">
+                  WASD
+                </div>
+                <span className="text-[9px] font-black uppercase text-gold">Walk</span>
+                <span className="text-[10px] text-white/70 font-medium">Keyboard</span>
+              </div>
+              <div className="w-px h-12 bg-white/10" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center border border-gold/40">
+                  <Eye className="w-5 h-5 text-gold" />
+                </div>
+                <span className="text-[9px] font-black uppercase text-gold">Look</span>
+                <span className="text-[10px] text-white/70 font-medium">Move Mouse</span>
+              </div>
+              <div className="w-px h-12 bg-white/10" />
+              <div className="flex flex-col items-center gap-1">
+                <div className="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center border border-gold/40">
+                  <div className="w-4 h-4 rounded-full border-2 border-gold border-t-transparent animate-spin" />
+                </div>
+                <span className="text-[9px] font-black uppercase text-gold">Slide</span>
+                <span className="text-[10px] text-white/70 font-medium">Hold Click</span>
+              </div>
+            </div>
+            <p className="text-[10px] text-gold/60 font-black uppercase tracking-[0.2em] mt-2">Professional Grade Controls Enabled</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

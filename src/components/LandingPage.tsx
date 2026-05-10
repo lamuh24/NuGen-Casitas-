@@ -55,10 +55,28 @@ const LandingPage: React.FC<LandingPageProps> = ({ onExplore, onContact }) => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: "easeOut" }}
+            className="flex flex-col items-center"
           >
-            <span className="px-5 py-2 text-[10px] font-black tracking-[0.4em] text-gold uppercase bg-gold/10 border border-gold/20 rounded-full mb-8 inline-block backdrop-blur-xl">
-              Florida's Premier Modular Solution
-            </span>
+            <motion.div 
+              className="flex items-center gap-6 mb-10"
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 1.2, ease: "easeOut" }}
+            >
+              {/* Enlarged Icon Part */}
+              <div className="h-24 w-24 md:h-32 md:w-32 overflow-hidden relative">
+                <img 
+                  src="/logo_transparent.png" 
+                  className="absolute top-[-5%] left-0 w-full scale-[2.1] origin-top object-contain" 
+                />
+              </div>
+              {/* Branding Text Part (Right Side) */}
+              <div className="flex flex-col justify-center text-left">
+                <span className="text-white font-serif font-black text-4xl md:text-6xl leading-none tracking-tight">NuGen</span>
+                <span className="text-gold font-serif italic text-2xl md:text-3xl leading-none mt-2 opacity-90">Casitas</span>
+              </div>
+            </motion.div>
+            <div className="w-32 h-1 bg-gold/30 rounded-full mb-12" />
             <h1 className="text-5xl sm:text-6xl md:text-8xl font-serif font-black tracking-tighter mb-8 leading-[0.95]">
               Built to <span className="text-gold italic">Last.</span> <br />
               Designed to <span className="text-gold italic underline decoration-gold/30 underline-offset-8">Move.</span>

@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "name": "NuGen Casitas realism asset manifest",
+  "publicRoot": "public",
+  "assetRoot": "/assets/realism",
+  "budgets": {
+    "maxGlbMB": 18,
+    "maxTextureMB": 6,
+    "targetTotalMB": 90,
+    "maxTextureDimension": 2048
+  },
+  "referenceContactSheets": [
+    {
+      "id": "v1_94226",
+      "path": "../reference-audit/video-frames/v1_94226_contact.jpg",
+      "notes": "Interior walk-through: glossy wall panels, ceiling seams, kitchen, living/dining."
+    },
+    {
+      "id": "v2_94228",
+      "path": "../reference-audit/video-frames/v2_94228_contact.jpg",
+      "notes": "Interior detail and compact room proportions."
+    },
+    {
+      "id": "v3_94612",
+      "path": "../reference-audit/video-frames/v3_94612_contact.jpg",
+      "notes": "Interior bathroom/finish context."
+    },
+    {
+      "id": "v4_94610",
+      "path": "../reference-audit/video-frames/v4_94610_contact.jpg",
+      "notes": "Interior finish and room transition context."
+    }
+  ],
+  "qualityGates": [
+    "No procedural stick vegetation or line-frond trees.",
+    "No primitive box furniture in production scenes.",
+    "No flat-color home shells without PBR material breakup.",
+    "No viewer integration until strict asset audit passes.",
+    "Do not hide asset weakness with bloom, darkness, blur, or camera angle."
+  ],
+  "assets": [
+    {
+      "id": "home-shell-20ft",
+      "group": "modular-shell",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/home-shell-20ft.glb",
+      "maxSizeMB": 18,
+      "minMeshes": 8,
+      "minMaterials": 5,
+      "mustMatch": [
+        "slightly sloped roof",
+        "black modular frame",
+        "20ft footprint reads smaller than 30ft and 40ft"
+      ]
+    },
+    {
+      "id": "home-shell-30ft",
+      "group": "modular-shell",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/home-shell-30ft.glb",
+      "maxSizeMB": 20,
+      "minMeshes": 10,
+      "minMaterials": 5,
+      "mustMatch": [
+        "longer modular footprint",
+        "expandable family-home stance",
+        "black frame and realistic window spacing"
+      ]
+    },
+    {
+      "id": "home-shell-40ft",
+      "group": "modular-shell",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/home-shell-40ft.glb",
+      "maxSizeMB": 24,
+      "minMeshes": 12,
+      "minMaterials": 6,
+      "mustMatch": [
+        "premium flagship length",
+        "brown or cedar accent cladding supported by reference mood",
+        "accurate modular side volumes, not invented luxury architecture"
+      ]
+    },
+    {
+      "id": "black-modular-frame-kit",
+      "group": "exterior-detail",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/black-modular-frame-kit.glb",
+      "maxSizeMB": 10,
+      "minMeshes": 8,
+      "minMaterials": 2,
+      "mustMatch": [
+        "beveled black trim",
+        "corner posts",
+        "roof and floor edge rails"
+      ]
+    },
+    {
+      "id": "door-window-kit",
+      "group": "exterior-detail",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/door-window-kit.glb",
+      "maxSizeMB": 10,
+      "minMeshes": 8,
+      "minMaterials": 3,
+      "mustMatch": [
+        "black-framed glass doors",
+        "sliding and fixed windows",
+        "real handles and frame depth"
+      ]
+    },
+    {
+      "id": "real-vegetation-pack",
+      "group": "environment",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/real-vegetation-pack.glb",
+      "maxSizeMB": 18,
+      "minMeshes": 6,
+      "minMaterials": 3,
+      "mustMatch": [
+        "realistic palms, trees, and shrubs",
+        "organic leaf clusters",
+        "no cylinder trunk plus flat-line fronds"
+      ]
+    },
+    {
+      "id": "hardscape-deck-path",
+      "group": "environment",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/hardscape-deck-path.glb",
+      "maxSizeMB": 10,
+      "minMeshes": 4,
+      "minMaterials": 3,
+      "mustMatch": [
+        "deck steps",
+        "paver path",
+        "ground contact shadows and believable scale"
+      ]
+    },
+    {
+      "id": "interior-kitchen-pack",
+      "group": "interior-prop",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/interior-kitchen-pack.glb",
+      "maxSizeMB": 14,
+      "minMeshes": 12,
+      "minMaterials": 5,
+      "mustMatch": [
+        "white cabinets",
+        "black countertop and cooktop",
+        "compact sink and real cabinet handles"
+      ]
+    },
+    {
+      "id": "interior-living-pack",
+      "group": "interior-prop",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/interior-living-pack.glb",
+      "maxSizeMB": 14,
+      "minMeshes": 12,
+      "minMaterials": 5,
+      "mustMatch": [
+        "sofa with cushions",
+        "round nested coffee tables",
+        "white dining chairs and table"
+      ]
+    },
+    {
+      "id": "interior-bedroom-pack",
+      "group": "interior-prop",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/interior-bedroom-pack.glb",
+      "maxSizeMB": 12,
+      "minMeshes": 8,
+      "minMaterials": 4,
+      "mustMatch": [
+        "bed with pillows and blanket texture",
+        "small side furniture",
+        "compact realistic room scale"
+      ]
+    },
+    {
+      "id": "interior-bathroom-pack",
+      "group": "interior-prop",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/interior-bathroom-pack.glb",
+      "maxSizeMB": 14,
+      "minMeshes": 12,
+      "minMaterials": 5,
+      "mustMatch": [
+        "toilet",
+        "sink or vanity",
+        "shower with real enclosure and fixtures"
+      ]
+    },
+    {
+      "id": "interior-lighting-pack",
+      "group": "lighting-prop",
+      "kind": "model",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/models/interior-lighting-pack.glb",
+      "maxSizeMB": 6,
+      "minMeshes": 4,
+      "minMaterials": 2,
+      "mustMatch": [
+        "square recessed ceiling lights",
+        "round room light",
+        "actual fixture geometry"
+      ]
+    },
+    {
+      "id": "pbr-wall-panel-light-gray",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/light-gray-wall-panel_1k.png",
+      "maxSizeMB": 6,
+      "mustMatch": [
+        "glossy light-gray modular wall panel",
+        "subtle panel seams",
+        "not flat matte gray"
+      ]
+    },
+    {
+      "id": "pbr-ceiling-panel-gloss-gray",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/gloss-gray-ceiling-panel_1k.png",
+      "maxSizeMB": 6,
+      "mustMatch": [
+        "light glossy ceiling panel",
+        "black seam rail compatibility",
+        "soft reflection"
+      ]
+    },
+    {
+      "id": "pbr-black-trim-rail",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/black-satin-trim-rail_1k.png",
+      "maxSizeMB": 4,
+      "mustMatch": [
+        "black satin modular trim",
+        "slightly rough metal/plastic finish",
+        "usable on ceiling, wall, and exterior rails"
+      ]
+    },
+    {
+      "id": "pbr-warm-floor",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/warm-herringbone-floor_1k.png",
+      "maxSizeMB": 6,
+      "mustMatch": [
+        "warm wood or herringbone floor",
+        "scale fits compact home",
+        "not flat brown plane"
+      ]
+    },
+    {
+      "id": "pbr-cedar-cladding",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/premium-cedar-cladding_1k.png",
+      "maxSizeMB": 6,
+      "mustMatch": [
+        "premium brown/cedar accent",
+        "vertical or horizontal cladding rhythm",
+        "works with black frame"
+      ]
+    },
+    {
+      "id": "pbr-marble-shower-panel",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/white-marble-shower-panel_1k.png",
+      "maxSizeMB": 6,
+      "mustMatch": [
+        "white marble-look bathroom panels",
+        "subtle gray veining",
+        "not noisy stone wallpaper"
+      ]
+    },
+    {
+      "id": "grass-ground-material",
+      "group": "material",
+      "kind": "texture",
+      "required": true,
+      "status": "approved",
+      "path": "/assets/realism/textures/tropical-grass-ground_1k.png",
+      "maxSizeMB": 6,
+      "mustMatch": [
+        "realistic grass base",
+        "works with tropical/luxury setting",
+        "does not repeat obviously"
+      ]
+    }
+  ]
+}

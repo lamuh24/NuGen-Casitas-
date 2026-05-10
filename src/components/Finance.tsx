@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
 import { Globe } from 'lucide-react';
 
-export const Finance: React.FC = () => {
+interface FinanceProps {
+  onNavigate: (page: string) => void;
+}
+
+export const Finance: React.FC<FinanceProps> = ({ onNavigate }) => {
   const [amount, setAmount] = useState(45000);
   const [years, setYears] = useState(15);
   const interestRate = 0.054; // 5.4%
@@ -89,10 +93,16 @@ export const Finance: React.FC = () => {
             We work with specialized lenders who understand modular and tropical housing investments.
           </p>
           <div className="flex flex-col w-full gap-4">
-            <button className="w-full bg-gold text-black font-black py-5 rounded-2xl shadow-xl hover:bg-gold-light transition-all active:scale-95 uppercase tracking-widest text-xs">
+            <button 
+              onClick={() => onNavigate('contact')}
+              className="w-full bg-gold text-black font-black py-5 rounded-2xl shadow-xl hover:bg-gold-light transition-all active:scale-95 uppercase tracking-widest text-xs"
+            >
               Explore Financing Options
             </button>
-            <button className="w-full bg-white/5 hover:bg-white/10 text-white font-black py-5 rounded-2xl border border-white/10 transition-all uppercase tracking-widest text-xs">
+            <button 
+              onClick={() => onNavigate('contact')}
+              className="w-full bg-white/5 hover:bg-white/10 text-white font-black py-5 rounded-2xl border border-white/10 transition-all uppercase tracking-widest text-xs"
+            >
               Speak To An Advisor
             </button>
           </div>

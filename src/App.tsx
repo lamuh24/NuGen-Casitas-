@@ -11,6 +11,7 @@ import { AboutUs } from './components/AboutUs';
 import { Finance } from './components/Finance';
 import { Contact } from './components/Contact';
 import { Terms } from './components/Terms';
+import FloorplanSelector from './components/FloorplanSelector';
 import { FloorplanData, floorplans } from './data/floorplans';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -65,11 +66,11 @@ export default function App() {
   }, []);
 
   const handleExploreClick = () => {
-    setCurrentPage('viewer');
+    setCurrentPage('models');
   };
 
   const handleNavigate = (page: string) => {
-    if (page === 'models' || page === 'customize') {
+    if (page === 'customize') {
       if (!selectedPlan) setSelectedPlan(floorplans[1]);
       setCurrentPage('viewer');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -117,9 +118,10 @@ export default function App() {
         )}
 
         {currentPage === 'about' && <AboutUs />}
-        {currentPage === 'finance' && <Finance />}
+        {currentPage === 'finance' && <Finance onNavigate={handleNavigate} />}
         {currentPage === 'contact' && <Contact />}
         {currentPage === 'terms' && <Terms />}
+        {currentPage === 'models' && <FloorplanSelector onSelect={handleSelectPlan} />}
 
         {currentPage === 'viewer' && selectedPlan && (
           <div className="fixed inset-0 z-10 animate-in zoom-in-95 duration-500">

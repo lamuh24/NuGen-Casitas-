@@ -39,14 +39,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentPage }) => {
       }`}>
         {/* Logo */}
         <div 
-          className="flex items-center cursor-pointer group"
+          className={`flex items-center cursor-pointer group transition-all duration-700 ${
+            currentPage === 'home' && !scrolled ? 'opacity-0 -translate-x-4 pointer-events-none' : 'opacity-100 translate-x-0'
+          }`}
           onClick={() => handleNav('home')}
         >
-          <img 
-            src="/logo.png" 
-            alt="NuGen Casitas" 
-            className="h-10 md:h-12 w-auto object-contain brightness-110 group-hover:scale-105 transition-transform mix-blend-lighten"
-          />
+          <div className="flex items-center gap-3">
+            {/* Enlarged Icon Part */}
+            <div className="h-10 w-10 md:h-12 md:w-12 overflow-hidden relative">
+              <img 
+                src="/logo_transparent.png" 
+                className="absolute top-[-5%] left-0 w-full scale-[2.1] origin-top object-contain group-hover:scale-[2.2] transition-transform duration-500" 
+              />
+            </div>
+            {/* Branding Text Part (Right Side) */}
+            <div className="flex flex-col justify-center">
+              <span className="text-white font-serif font-black text-lg md:text-xl leading-none tracking-tight group-hover:text-gold transition-colors duration-500">NuGen</span>
+              <span className="text-gold font-serif italic text-xs md:text-sm leading-none mt-0.5 opacity-80 group-hover:opacity-100 transition-opacity duration-500">Casitas</span>
+            </div>
+          </div>
         </div>
 
         {/* Desktop Links */}

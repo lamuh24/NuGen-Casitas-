@@ -23,28 +23,58 @@ const FloorplanSelector: React.FC<Props> = ({ onSelect }) => {
     return floorplans.filter(plan => plan.id.includes(selectedCategory));
   }, [selectedCategory]);
 
+  const handleImageError = (event: React.SyntheticEvent<HTMLImageElement>) => {
+    event.currentTarget.style.display = 'none';
+  };
+
   const renderLayoutCard = (plan: FloorplanData) => (
     <div
       key={plan.id}
       className="bg-neutral-900/60 backdrop-blur-md text-white border border-white/10 rounded-[3rem] p-8 hover:bg-neutral-900 hover:border-gold/30 transition-all duration-500 cursor-pointer group flex flex-col relative overflow-hidden"
       onClick={() => onSelect(plan)}
     >
-      <div className="aspect-video bg-neutral-950/80 border border-white/5 rounded-[2rem] mb-6 flex items-center justify-center overflow-hidden relative p-6">
-        <svg viewBox={`${-plan.width/2 - 1} ${-plan.depth/2 - 1} ${plan.width + 2} ${plan.depth + 2}`} className="w-full h-full opacity-60 group-hover:opacity-100 transition-opacity">
-          <rect x={-plan.width/2} y={-plan.depth/2} width={plan.width} height={plan.depth} fill="#0a0a0a" />
-          {plan.walls.map((wall, i) => (
-            <line
-              key={i}
-              x1={wall.start[0]} y1={wall.start[1]}
-              x2={wall.end[0]} y2={wall.end[1]}
-              stroke={wall.isExterior ? "#C69C6D" : "#444"}
-              strokeWidth={wall.isExterior ? 0.3 : 0.15}
+      <div className="aspect-video bg-neutral-950/80 border border-white/5 rounded-[2rem] mb-6 flex items-center justify-center overflow-hidden relative group-hover:scale-[1.02] transition-transform duration-500">
+        {plan.image ? (
+          <>
+            <img 
+              src={plan.image} 
+              alt={plan.name} 
+              className="w-full h-full object-cover opacity-80 group-hover:opacity-40 transition-all duration-700" 
+              onError={handleImageError}
             />
-          ))}
-          {plan.walls.map((wall, i) => wall.hasDoor && (
-            <circle key={`door-${i}`} cx={(wall.start[0] + wall.end[0]) / 2} cy={(wall.start[1] + wall.end[1]) / 2} r={(wall.doorWidth || 1.2)/2} fill="#0a0a0a" />
-          ))}
-        </svg>
+            {/* SVG Floorplan Overlay on Hover */}
+            <div className="absolute inset-0 flex items-center justify-center p-8 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+              <svg viewBox={`${-plan.width/2 - 1} ${-plan.depth/2 - 1} ${plan.width + 2} ${plan.depth + 2}`} className="w-full h-full drop-shadow-[0_0_10px_rgba(198,156,109,0.5)]">
+                <rect x={-plan.width/2} y={-plan.depth/2} width={plan.width} height={plan.depth} fill="rgba(0,0,0,0.4)" stroke="#C69C6D" strokeWidth="0.1" />
+                {plan.walls.map((wall, i) => (
+                  <line
+                    key={i}
+                    x1={wall.start[0]} y1={wall.start[1]}
+                    x2={wall.end[0]} y2={wall.end[1]}
+                    stroke={wall.isExterior ? "#C69C6D" : "#888"}
+                    strokeWidth={wall.isExterior ? 0.3 : 0.15}
+                  />
+                ))}
+              </svg>
+            </div>
+          </>
+        ) : (
+          <svg viewBox={`${-plan.width/2 - 1} ${-plan.depth/2 - 1} ${plan.width + 2} ${plan.depth + 2}`} className="w-full h-full opacity-60 group-hover:opacity-100 transition-opacity">
+            <rect x={-plan.width/2} y={-plan.depth/2} width={plan.width} height={plan.depth} fill="#0a0a0a" />
+            {plan.walls.map((wall, i) => (
+              <line
+                key={i}
+                x1={wall.start[0]} y1={wall.start[1]}
+                x2={wall.end[0]} y2={wall.end[1]}
+                stroke={wall.isExterior ? "#C69C6D" : "#444"}
+                strokeWidth={wall.isExterior ? 0.3 : 0.15}
+              />
+            ))}
+            {plan.walls.map((wall, i) => wall.hasDoor && (
+              <circle key={`door-${i}`} cx={(wall.start[0] + wall.end[0]) / 2} cy={(wall.start[1] + wall.end[1]) / 2} r={(wall.doorWidth || 1.2)/2} fill="#0a0a0a" />
+            ))}
+          </svg>
+        )}
       </div>
       <h3 className="text-2xl font-serif font-bold mb-3 group-hover:text-gold transition-colors">{plan.name}</h3>
       <p className="text-neutral-400 text-sm mb-6 flex-grow leading-relaxed font-medium">{plan.description}</p>
@@ -80,30 +110,29 @@ const FloorplanSelector: React.FC<Props> = ({ onSelect }) => {
                 onClick={() => setSelectedCategory(cat)}
                 className="group relative bg-neutral-900/30 border border-white/10 rounded-[3rem] p-10 hover:border-gold/50 transition-all text-left overflow-hidden h-[450px] flex flex-col"
               >
-                {/* Visual Blueprint Background */}
-                <div className="absolute inset-x-0 top-0 h-56 bg-neutral-950/80 flex items-center justify-center p-10 overflow-hidden">
-                  <div className="relative w-full h-full flex items-center justify-center">
-                    {/* The Grid */}
-                    <div className="absolute inset-0 opacity-5" style={{ backgroundImage: 'radial-gradient(circle, #C69C6D 1px, transparent 1px)', backgroundSize: '20px 20px' }} />
-                    
-                    {/* Stylized Footprint SVG */}
-                    <svg viewBox={`0 0 ${sizeM + 1} ${depthM + 1}`} className="h-full w-auto drop-shadow-[0_0_20px_rgba(198,156,109,0.3)]">
+                {/* High-Fidelity 3D Model Background */}
+                <div className="absolute inset-x-0 top-0 h-64 overflow-hidden">
+                  <img 
+                    src={`/nugen-${cat}.png`} 
+                    alt={`${cat} Series`} 
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-1000 opacity-90 group-hover:opacity-100"
+                    onError={handleImageError}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/35 to-transparent" />
+                  <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-neutral-950/35 to-transparent" />
+                  
+                  {/* Subtle Blueprint Overlay (Minimized) */}
+                  <div className="absolute bottom-4 right-6 opacity-20 group-hover:opacity-40 transition-opacity">
+                    <svg viewBox={`0 0 ${sizeM + 1} ${depthM + 1}`} className="h-10 w-auto">
                       <rect 
                         x="0.5" y="0.5" width={sizeM} height={depthM} 
-                        fill="none" stroke="#C69C6D" strokeWidth="0.1" strokeDasharray="0.2 0.1"
-                        className="group-hover:stroke-white transition-colors duration-700"
+                        fill="none" stroke="#C69C6D" strokeWidth="0.2" strokeDasharray="0.3 0.2"
                       />
-                      <rect 
-                        x="0.5" y="0.5" width={sizeM} height={depthM} 
-                        fill="rgba(198, 156, 109, 0.03)"
-                      />
-                      <path d={`M0.5 1.5 L0.5 0.5 L1.5 0.5`} fill="none" stroke="#C69C6D" strokeWidth="0.2" />
-                      <path d={`M${sizeM-0.5} 0.5 L${sizeM+0.5} 0.5 L${sizeM+0.5} 1.5`} fill="none" stroke="#C69C6D" strokeWidth="0.2" />
                     </svg>
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-52 flex-grow flex flex-col">
+                <div className="relative z-10 mt-56 flex-grow flex flex-col">
                   <div className="text-gold font-black text-[10px] tracking-[0.4em] uppercase mb-3">Architectural Base</div>
                   <div className="text-3xl font-serif font-black mb-1 group-hover:text-gold transition-colors">{cat} Series</div>
                   <div className="text-neutral-500 text-sm font-bold uppercase tracking-widest">{sizeM}m x {depthM}m Area</div>

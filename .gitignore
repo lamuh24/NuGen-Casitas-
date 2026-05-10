@@ -6,6 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+model-page-screenshot.png
+viewer-minimap-screenshot.png
+scratch/
 
 # Local Netlify folder
 .netlify

@@ -18,6 +18,7 @@ export interface FloorplanData {
   depth: number;
   walls: WallData[];
   startPosition: [number, number, number];
+  image?: string;
 }
 
 export const floorplans: FloorplanData[] = [
@@ -28,6 +29,7 @@ export const floorplans: FloorplanData[] = [
     width: 3.1,
     depth: 5.9,
     startPosition: [0, 1.63, 4],
+    image: '/nugen-10ft.png',
     walls: [
       { start: [-1.55, -2.95], end: [1.55, -2.95], height: 3, hasWindow: true, isExterior: true },
       { start: [-1.55, -2.95], end: [-1.55, 2.95], height: 3, hasWindow: true, isExterior: true },
@@ -44,6 +46,7 @@ export const floorplans: FloorplanData[] = [
     width: 6.2,
     depth: 5.9,
     startPosition: [0, 1.63, 5],
+    image: '/nugen-20ft.png',
     walls: [
       { start: [-3.1, -2.95], end: [3.1, -2.95], height: 3, hasWindow: true, isExterior: true },
       { start: [-3.1, -2.95], end: [-3.1, 2.95], height: 3, hasWindow: true, isExterior: true },
@@ -62,6 +65,7 @@ export const floorplans: FloorplanData[] = [
     width: 6.2,
     depth: 5.9,
     startPosition: [0, 1.63, 5],
+    image: '/nugen-20ft.png',
     walls: [
       { start: [-3.1, -2.95], end: [3.1, -2.95], height: 3, hasWindow: true, isExterior: true },
       { start: [-3.1, -2.95], end: [-3.1, 2.95], height: 3, hasWindow: true, isExterior: true },
@@ -81,6 +85,7 @@ export const floorplans: FloorplanData[] = [
     width: 9.3,
     depth: 5.9,
     startPosition: [0, 1.63, 7],
+    image: '/nugen-30ft.png',
     walls: [
       { start: [-4.65, -2.95], end: [4.65, -2.95], height: 3, hasWindow: true, isExterior: true },
       { start: [-4.65, -2.95], end: [-4.65, 2.95], height: 3, hasWindow: true, isExterior: true },
@@ -100,6 +105,7 @@ export const floorplans: FloorplanData[] = [
     width: 12.4,
     depth: 5.9,
     startPosition: [0, 1.63, 10],
+    image: '/nugen-40ft.png',
     walls: [
       { start: [-6.2, -2.95], end: [6.2, -2.95], height: 3, hasWindow: true, isExterior: true },
       { start: [-6.2, -2.95], end: [-6.2, 2.95], height: 3, hasWindow: true, isExterior: true },
