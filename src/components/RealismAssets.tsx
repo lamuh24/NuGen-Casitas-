@@ -7,6 +7,10 @@ const MODEL_PATHS = {
   shell20: '/assets/realism/models/home-shell-20ft.glb?v=20260509b',
   shell30: '/assets/realism/models/home-shell-30ft.glb?v=20260509b',
   shell40: '/assets/realism/models/home-shell-40ft.glb?v=20260509b',
+  tripoShell20: '/assets/realism/candidates/tripo-20260510/tripo-home-shell-20ft-v1.glb?v=20260510a',
+  tripoShell30: '/assets/realism/candidates/tripo-20260510/tripo-home-shell-30ft-v1.glb?v=20260510a',
+  tripoShell40: '/assets/realism/candidates/tripo-20260510/tripo-home-shell-40ft-v1.glb?v=20260510a',
+  tripoEnvironment: '/assets/realism/candidates/tripo-20260510/tripo-tropical-environment-kit-v1.glb?v=20260510a',
   vegetation: '/assets/realism/models/real-vegetation-pack.glb?v=20260509b',
   hardscape: '/assets/realism/models/hardscape-deck-path.glb?v=20260509b',
   kitchen: '/assets/realism/models/interior-kitchen-pack.glb?v=20260509b',
@@ -18,12 +22,25 @@ const MODEL_PATHS = {
 
 type ScaleValue = number | [number, number, number];
 
+const isPreviewEnabled = (flag: string) => {
+  if (typeof window === 'undefined') return false;
+  return new URLSearchParams(window.location.search).get(flag) === '1';
+};
+
+const TRIPO_SHELL_BOUNDS = {
+  shell20: { x: 0.654, y: 0.612, z: 1 },
+  shell30: { x: 0.375, y: 0.377, z: 1 },
+  shell40: { x: 0.455, y: 0.413, z: 1 },
+} as const;
+
 interface AssetModelProps {
   url: string;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: ScaleValue;
   cutawayRoof?: boolean;
+  opacity?: number;
+  exteriorColor?: string;
 }
 
 const AssetModel: React.FC<AssetModelProps> = ({
@@ -32,6 +49,8 @@ const AssetModel: React.FC<AssetModelProps> = ({
   rotation = [0, 0, 0],
   scale = 1,
   cutawayRoof = false,
+  opacity = 1,
+  exteriorColor,
 }) => {
   const gltf = useGLTF(url) as unknown as { scene: THREE.Group };
   const clone = React.useMemo(() => gltf.scene.clone(true), [gltf.scene]);
@@ -51,31 +70,67 @@ const AssetModel: React.FC<AssetModelProps> = ({
 
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const shouldFadeRoof = cutawayRoof && /roof/i.test(mesh.name);
+      const isRoof = /roof/i.test(mesh.name);
       for (const material of materials) {
         material.side = THREE.DoubleSide;
-        material.transparent = shouldFadeRoof;
-        material.opacity = shouldFadeRoof ? 0.18 : 1;
-        material.depthWrite = !shouldFadeRoof;
+        material.transparent = shouldFadeRoof || opacity < 1;
+        material.opacity = shouldFadeRoof ? 0.18 : opacity;
+        material.depthWrite = !(shouldFadeRoof || opacity < 1);
+        if (exteriorColor && !isRoof && 'color' in material) {
+          (material as THREE.MeshStandardMaterial).color.set(exteriorColor);
+        }
         material.needsUpdate = true;
       }
     });
-  }, [clone, cutawayRoof]);
+  }, [clone, cutawayRoof, opacity, exteriorColor]);
 
   return <primitive object={clone} position={position} rotation={rotation} scale={scale} />;
 };
 
 function getShellAsset(plan: FloorplanData) {
+  const useTripo = isPreviewEnabled('tripoHomes');
   if (plan.id.includes('40ft')) {
+    if (useTripo) {
+      return { url: MODEL_PATHS.tripoShell40, baseWidth: 12.4, tripoBounds: TRIPO_SHELL_BOUNDS.shell40 };
+    }
     return { url: MODEL_PATHS.shell40, baseWidth: 12.4 };
   }
   if (plan.id.includes('30ft')) {
+    if (useTripo) {
+      return { url: MODEL_PATHS.tripoShell30, baseWidth: 9.3, tripoBounds: TRIPO_SHELL_BOUNDS.shell30 };
+    }
     return { url: MODEL_PATHS.shell30, baseWidth: 9.3 };
+  }
+  if (useTripo) {
+    return { url: MODEL_PATHS.tripoShell20, baseWidth: 6.2, tripoBounds: TRIPO_SHELL_BOUNDS.shell20 };
   }
   return { url: MODEL_PATHS.shell20, baseWidth: 6.2 };
 }
 
-export const RealismHomeShell: React.FC<{ plan: FloorplanData; showInteriorCutaway: boolean }> = ({ plan, showInteriorCutaway }) => {
+export const RealismHomeShell: React.FC<{
+  plan: FloorplanData;
+  showInteriorCutaway: boolean;
+  exteriorColor?: string;
+}> = ({ plan, showInteriorCutaway, exteriorColor }) => {
   const shell = getShellAsset(plan);
+  if (shell.tripoBounds) {
+    const scale: [number, number, number] = [
+      plan.depth / shell.tripoBounds.x,
+      3.05 / shell.tripoBounds.y,
+      plan.width / shell.tripoBounds.z,
+    ];
+    return (
+      <AssetModel
+        url={shell.url}
+        position={[0, 1.52, 0]}
+        rotation={[0, Math.PI / 2, 0]}
+        scale={scale}
+        opacity={showInteriorCutaway ? 0.22 : 1}
+        exteriorColor={exteriorColor}
+      />
+    );
+  }
+
   const scale: [number, number, number] = [plan.width / shell.baseWidth, 1, plan.depth / 5.9];
   return (
     <AssetModel
@@ -83,21 +138,32 @@ export const RealismHomeShell: React.FC<{ plan: FloorplanData; showInteriorCutaw
       position={[0, -0.27, 0]}
       scale={scale}
       cutawayRoof={showInteriorCutaway}
+      exteriorColor={exteriorColor}
     />
   );
 };
 
 export const RealismExteriorAssets: React.FC<{ plan: FloorplanData }> = ({ plan }) => {
+  const useTripoEnvironment = isPreviewEnabled('tripoEnvironment');
   const hardscapeScale: [number, number, number] = [Math.max(0.82, plan.width / 6.2), 1, 1];
   const landscapeScale = Math.max(0.58, Math.min(0.95, plan.width / 10));
 
   return (
     <group>
-      <AssetModel
-        url={MODEL_PATHS.hardscape}
-        position={[0, -0.02, plan.depth / 2 + 1.2]}
-        scale={hardscapeScale}
-      />
+      {useTripoEnvironment ? (
+        <AssetModel
+          url={MODEL_PATHS.tripoEnvironment}
+          position={[0, 0.35, plan.depth / 2 + 4.2]}
+          rotation={[0, Math.PI / 2, 0]}
+          scale={[8, 7.2, Math.max(9, plan.width * 0.72)]}
+        />
+      ) : (
+        <AssetModel
+          url={MODEL_PATHS.hardscape}
+          position={[0, -0.02, plan.depth / 2 + 1.2]}
+          scale={hardscapeScale}
+        />
+      )}
       <AssetModel
         url={MODEL_PATHS.vegetation}
         position={[plan.width / 2 + 8.4, 0, -plan.depth / 2 - 5.6]}
@@ -180,4 +246,23 @@ export const RealismInteriorAssets: React.FC<{ plan: FloorplanData }> = ({ plan 
   );
 };
 
-Object.values(MODEL_PATHS).forEach((url) => useGLTF.preload(url));
+[
+  MODEL_PATHS.shell20,
+  MODEL_PATHS.shell30,
+  MODEL_PATHS.shell40,
+  MODEL_PATHS.vegetation,
+  MODEL_PATHS.hardscape,
+  MODEL_PATHS.kitchen,
+  MODEL_PATHS.living,
+  MODEL_PATHS.bedroom,
+  MODEL_PATHS.bathroom,
+  MODEL_PATHS.lighting,
+].forEach((url) => useGLTF.preload(url));
+
+if (isPreviewEnabled('tripoHomes')) {
+  [MODEL_PATHS.tripoShell20, MODEL_PATHS.tripoShell30, MODEL_PATHS.tripoShell40].forEach((url) => useGLTF.preload(url));
+}
+
+if (isPreviewEnabled('tripoEnvironment')) {
+  useGLTF.preload(MODEL_PATHS.tripoEnvironment);
+}

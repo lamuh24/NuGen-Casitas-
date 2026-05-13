@@ -5,6 +5,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Experience from './components/Experience';
+import SpinViewer from './components/SpinViewer';
 import LandingPage from './components/LandingPage';
 import { Navbar } from './components/Navbar';
 import { AboutUs } from './components/AboutUs';
@@ -13,6 +14,7 @@ import { Contact } from './components/Contact';
 import { Terms } from './components/Terms';
 import FloorplanSelector from './components/FloorplanSelector';
 import { FloorplanData, floorplans } from './data/floorplans';
+import { isTouchDevice } from './store';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
@@ -41,8 +43,19 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 }
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [selectedPlan, setSelectedPlan] = useState<FloorplanData | null>(floorplans[1]);
+  const getInitialPlan = () => {
+    if (typeof window === 'undefined') return floorplans[1];
+    const requestedPlan = new URLSearchParams(window.location.search).get('plan');
+    return floorplans.find((plan) => plan.id === requestedPlan) || floorplans[1];
+  };
+
+  const [currentPage, setCurrentPage] = useState(() => {
+    if (typeof window === 'undefined') return 'home';
+    return new URLSearchParams(window.location.search).get('viewer') === '1' ? 'viewer' : 'home';
+  });
+  const [selectedPlan, setSelectedPlan] = useState<FloorplanData | null>(() => getInitialPlan());
+  // On mobile, default to the lightweight spin viewer; user can escalate to full 3D
+  const [useMobileViewer, setUseMobileViewer] = useState(true);
 
   useEffect(() => {
     const lenis = new Lenis({
@@ -83,6 +96,7 @@ export default function App() {
 
   const handleSelectPlan = (plan: FloorplanData) => {
     setSelectedPlan(plan);
+    setUseMobileViewer(true); // reset to spin viewer when picking a new plan
     setCurrentPage('viewer');
   };
 
@@ -124,13 +138,22 @@ export default function App() {
         {currentPage === 'models' && <FloorplanSelector onSelect={handleSelectPlan} />}
 
         {currentPage === 'viewer' && selectedPlan && (
-          <div className="fixed inset-0 z-10 animate-in zoom-in-95 duration-500">
-            <Experience 
-              plan={selectedPlan} 
-              onBack={() => handleNavigate('home')} 
+          isTouchDevice() && useMobileViewer ? (
+            <SpinViewer
+              plan={selectedPlan}
+              onBack={() => handleNavigate('home')}
               onQuote={() => handleNavigate('contact')}
+              onFullExperience={() => setUseMobileViewer(false)}
             />
-          </div>
+          ) : (
+            <div className="fixed inset-0 z-10 animate-in zoom-in-95 duration-500">
+              <Experience
+                plan={selectedPlan}
+                onBack={() => handleNavigate('home')}
+                onQuote={() => handleNavigate('contact')}
+              />
+            </div>
+          )
         )}
       </main>
     </ErrorBoundary>
