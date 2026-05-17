@@ -12,7 +12,8 @@
     "refs:extract": "node scripts/extract-reference-frames.mjs",
     "assets:build": "node scripts/build-realism-assets.mjs",
     "assets:audit": "node scripts/asset-audit.mjs",
-    "assets:audit:strict": "node scripts/asset-audit.mjs --strict"
+    "assets:audit:strict": "node scripts/asset-audit.mjs --strict",
+    "generate:shell": "node scripts/generate-models/generate-home-shell.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",

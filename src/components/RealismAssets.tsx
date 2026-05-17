@@ -3,10 +3,15 @@ import * as THREE from 'three';
 import { useGLTF } from '@react-three/drei';
 import { FloorplanData } from '../data/floorplans';
 
+// Hunyuan-generated candidates — set ?hunyuanHomes=1 to preview before promoting
+const HUNYUAN_DATE = 'latest';
 const MODEL_PATHS = {
   shell20: '/assets/realism/models/home-shell-20ft.glb?v=20260509b',
   shell30: '/assets/realism/models/home-shell-30ft.glb?v=20260509b',
   shell40: '/assets/realism/models/home-shell-40ft.glb?v=20260509b',
+  hunyuanShell20: `/assets/realism/candidates/hunyuan-${HUNYUAN_DATE}/home-shell-20ft.glb`,
+  hunyuanShell30: `/assets/realism/candidates/hunyuan-${HUNYUAN_DATE}/home-shell-30ft.glb`,
+  hunyuanShell40: `/assets/realism/candidates/hunyuan-${HUNYUAN_DATE}/home-shell-40ft.glb`,
   tripoShell20: '/assets/realism/candidates/tripo-20260510/tripo-home-shell-20ft-v1.glb?v=20260510a',
   tripoShell30: '/assets/realism/candidates/tripo-20260510/tripo-home-shell-30ft-v1.glb?v=20260510a',
   tripoShell40: '/assets/realism/candidates/tripo-20260510/tripo-home-shell-40ft-v1.glb?v=20260510a',
@@ -89,21 +94,19 @@ const AssetModel: React.FC<AssetModelProps> = ({
 
 function getShellAsset(plan: FloorplanData) {
   const useTripo = isPreviewEnabled('tripoHomes');
+  const useHunyuan = isPreviewEnabled('hunyuanHomes');
   if (plan.id.includes('40ft')) {
-    if (useTripo) {
-      return { url: MODEL_PATHS.tripoShell40, baseWidth: 12.4, tripoBounds: TRIPO_SHELL_BOUNDS.shell40 };
-    }
+    if (useHunyuan) return { url: MODEL_PATHS.hunyuanShell40, baseWidth: 12.4 };
+    if (useTripo) return { url: MODEL_PATHS.tripoShell40, baseWidth: 12.4, tripoBounds: TRIPO_SHELL_BOUNDS.shell40 };
     return { url: MODEL_PATHS.shell40, baseWidth: 12.4 };
   }
   if (plan.id.includes('30ft')) {
-    if (useTripo) {
-      return { url: MODEL_PATHS.tripoShell30, baseWidth: 9.3, tripoBounds: TRIPO_SHELL_BOUNDS.shell30 };
-    }
+    if (useHunyuan) return { url: MODEL_PATHS.hunyuanShell30, baseWidth: 9.3 };
+    if (useTripo) return { url: MODEL_PATHS.tripoShell30, baseWidth: 9.3, tripoBounds: TRIPO_SHELL_BOUNDS.shell30 };
     return { url: MODEL_PATHS.shell30, baseWidth: 9.3 };
   }
-  if (useTripo) {
-    return { url: MODEL_PATHS.tripoShell20, baseWidth: 6.2, tripoBounds: TRIPO_SHELL_BOUNDS.shell20 };
-  }
+  if (useHunyuan) return { url: MODEL_PATHS.hunyuanShell20, baseWidth: 6.2 };
+  if (useTripo) return { url: MODEL_PATHS.tripoShell20, baseWidth: 6.2, tripoBounds: TRIPO_SHELL_BOUNDS.shell20 };
   return { url: MODEL_PATHS.shell20, baseWidth: 6.2 };
 }
 
