@@ -1,0 +1,75 @@
+name: Generate Home Shell GLBs
+
+on:
+  workflow_dispatch:
+    inputs:
+      sizes:
+        description: 'Sizes to generate (comma-separated: 20ft,30ft,40ft)'
+        required: true
+        default: '20ft,30ft,40ft'
+      face_count:
+        description: 'Polygon face count (40000-1500000)'
+        required: true
+        default: '100000'
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: claude/integrate-image-blaster-u8lyJ
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Generate 20ft shell
+        if: contains(github.event.inputs.sizes, '20ft')
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: |
+          node scripts/generate-models/generate-home-shell.mjs \
+            --size 20ft \
+            --image public/assets/realism/source/nugen-20ft-reference.png \
+            --face-count ${{ github.event.inputs.face_count }} \
+            --enable-pbr true
+
+      - name: Generate 30ft shell
+        if: contains(github.event.inputs.sizes, '30ft')
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: |
+          node scripts/generate-models/generate-home-shell.mjs \
+            --size 30ft \
+            --image public/assets/realism/source/nugen-30ft-reference.png \
+            --face-count ${{ github.event.inputs.face_count }} \
+            --enable-pbr true
+
+      - name: Generate 40ft shell
+        if: contains(github.event.inputs.sizes, '40ft')
+        env:
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: |
+          node scripts/generate-models/generate-home-shell.mjs \
+            --size 40ft \
+            --image public/assets/realism/source/nugen-40ft-reference.png \
+            --face-count ${{ github.event.inputs.face_count }} \
+            --enable-pbr true
+
+      - name: Commit and push generated GLBs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/assets/realism/candidates/
+          git diff --staged --quiet || git commit -m "Generate Hunyuan-3D home shell candidates [$(date +%Y%m%d)]"
+          git push
