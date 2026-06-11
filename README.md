@@ -1,20 +1,22 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# NuGen Casitas — nugencasitas.com
 
-# Run and deploy your AI Studio app
+Production website for [NuGen Casitas](https://nugencasitas.com), a Tampa company selling expandable prefab modular homes. Model catalogue, customization options, quote requests, and showroom booking.
 
-This contains everything you need to run your app locally.
+## Stack
 
-View your app in AI Studio: https://ai.studio/apps/7cdd166e-885a-414c-adbf-61ec7f3c24c2
+React · TypeScript · Vite · Netlify
 
-## Run Locally
+## Run locally
 
-**Prerequisites:**  Node.js
+```bash
+npm install
+npm run dev
+```
 
+## Related
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+The interactive 3D home viewer for this client (React Three Fiber, real-time sun simulation, AR) lives in [casita-blast](https://github.com/lamuh24/casita-blast).
+
+---
+
+Live client work by [LAMUH Development Services](https://github.com/lamuh24).
